@@ -21,7 +21,7 @@ std::vector<int> opinions;
 // global adjacency matrix initialized later
 std::vector<std::vector<int>> adj;
 
-// edge list: each row contains {source, target}
+// edge list: each row contains {s, t}
 std::vector<std::vector<int>> edge_list;
 
 void build_adj_matrix()
@@ -31,12 +31,12 @@ void build_adj_matrix()
     adj.resize(total_nodes, vector<int>(total_nodes, 0));
 
    
-    // edge_list[i][0] is source, edge_list[i][1] is target
+    // edge_list[i][0] is s, edge_list[i][1] is t
     for(int i = 0; i < edge_list.size(); i++)
     {
-        int source = edge_list[i][0];
-        int target = edge_list[i][1];
-        adj[source][target] = 1;             //to mark the connection
+        int s = edge_list[i][0];
+        int t = edge_list[i][1];
+        adj[s][t] = 1;             //to mark the connection
     }
 }
 
@@ -126,12 +126,16 @@ int main() {
     /// (6)  //////////////////////////////////////////////
 
     // keep looping until no opinion changed or we hit max iterations
-    while(opinions_changed && iteration < max_iterations)
+        while(opinions_changed && iteration < max_iterations)
     {
-        opinions_changed = update_opinions(); // run one round of updates
+        opinions_changed = update_opinions();
         iteration++;
+        double fraction = calculate_fraction_of_ones();
+        if(!opinions_changed || fraction == 0.0 || fraction == 1.0)     // Stop printing inside the loop if opinions converged or consensus reached,
+                                                              // let the post-loop code handle the final print
+            break;
         cout << "Iteration " << iteration << ": fraction of 1's = "
-             << calculate_fraction_of_ones() << endl;
+            << fraction << endl;
     }
     ////////////////////////////////////////////////////////
     // Print final result
@@ -169,13 +173,13 @@ void read_opinions(string filename)
 void read_edges(string filename)
 {
     ifstream file(filename);
-    int source, target;
+    int s, t;
     
-    while(file >> source >> target)
+    while(file >> s >> t)
     {
-        edge_list.push_back({source, target});
-        if(source >= total_nodes) total_nodes = source+1;
-        if(target >= total_nodes) total_nodes = target+1;
+        edge_list.push_back({s, t});
+        if(s >= total_nodes) total_nodes = s+1;
+        if(t >= total_nodes) total_nodes = t+1;
     }
     file.close();
 }
